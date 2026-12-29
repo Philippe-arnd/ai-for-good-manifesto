@@ -56,6 +56,8 @@ A model can generate software. Only a person can answer for it. So I answer for 
 
 ---
 
+Acceptance criteria and a verification method for each commandment, so a repository can be assessed, are in [`compliance/`](compliance/).
+
 ## What I will not do
 
 - I will not lock a model, a dataset, or a feature behind a closed wall when an open alternative exists.

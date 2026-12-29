@@ -1,0 +1,434 @@
+# Compliance rubric for the AI for Good manifesto.
+# Human-readable rules live in README.md. Keep ids stable; change wording freely.
+
+version: 1
+status: draft
+updated: 2026-12-29
+
+# A criterion is met only when the report cites evidence. "not_verified" is
+# the correct answer when the evidence cannot be obtained, not "met".
+verdicts:
+  - met
+  - partial
+  - not_met
+  - not_verified
+  - not_applicable
+
+rules:
+  - "Every verdict cites evidence: a file path (with line when useful), command output, CI result, or URL."
+  - "No evidence, no pass: use not_verified."
+  - "Mark what was observed separately from what was inferred from documentation."
+  - "Required criteria decide the commandment verdict. Recommended criteria are reported but do not change it."
+  - "Commandment verdict: met when every required criterion is met; partial when the obligation is attempted with gaps; not_met when the central obligation is absent; not_verified when access is missing; not_applicable only with a stated reason."
+  - "Compliance degree: required criteria met divided by required criteria applicable, reported with the raw counts and the list of missing criteria. It is a summary, not a grade; one failed core obligation is not offset by easy passes."
+  - "The audit is read-only. Untrusted code is executed only in a disposable, network-restricted sandbox without secrets; otherwise use CI logs and mark not_verified."
+  - "Record target commit SHA, audit date and rubric version in every report."
+
+commandments:
+  - id: "1"
+    slug: open-source-always
+    title: "Open source, always"
+    intent: "The project is open source in practice, not only in its licence file."
+    criteria:
+      - id: "1.1"
+        required: true
+        method: inspect
+        statement: "A root LICENSE file contains an OSI-approved licence and repository metadata exposes its SPDX identifier."
+        evidence: "LICENSE, package metadata, GitHub licence detection"
+        check: "Read LICENSE and package.json license (or GitHub API). AGPL-3.0 is expected for network services; any OSI-approved licence passes."
+      - id: "1.2"
+        required: true
+        method: inspect
+        statement: "The source of the version offered to users is publicly reachable from the project (repo link, source offer, or source URL for AGPL network use)."
+        evidence: "README, site, app footer or about page, settings"
+        check: "Trace every user-facing distribution to a source link. For AGPL, look for VITE_SOURCE_URL or an equivalent written offer."
+      - id: "1.3"
+        required: true
+        method: judge
+        statement: "No closed, proprietary, or open-core gating is needed for the core use case."
+        evidence: "README, feature/pricing docs, code paths, configuration"
+        check: "List any closed or paid service or feature; confirm the core functions run without it."
+      - id: "1.4"
+        required: false
+        method: inspect
+        statement: "The licence was not narrowed or removed over the project history."
+        evidence: "git log --follow LICENSE, releases"
+        check: "Compare the licence across tags and releases; flag a narrowing or removal."
+
+  - id: "2"
+    slug: deploy-anywhere
+    title: "Deploy anywhere"
+    intent: "Anyone can host it where they choose, without depending on the author's infrastructure."
+    criteria:
+      - id: "2.1"
+        required: true
+        method: inspect
+        statement: "A documented path installs and runs the project from a clean clone (README and/or self-hosting doc)."
+        evidence: "README, docs/self-hosting, setup scripts"
+        check: "Read the install steps, list prerequisites, and verify the commands match files that exist."
+      - id: "2.2"
+        required: true
+        method: inspect
+        statement: "No hosted service or account is mandatory for the core use case; external services are optional and replaceable."
+        evidence: "configuration, env example, README, code"
+        check: "Find every external endpoint or auth provider; confirm defaults work without it, or that a replacement is documented."
+      - id: "2.3"
+        required: true
+        method: run
+        statement: "CI or a sandbox run exercises the documented clean-clone path without external accounts."
+        evidence: "CI workflows, job logs, sandbox run"
+        check: "Find a workflow that follows the docs; otherwise reproduce it in a network-restricted sandbox and report the result."
+      - id: "2.4"
+        required: false
+        method: inspect
+        statement: "Direct runtime dependencies are inventoried; heavy or duplicate dependencies are justified or flagged."
+        evidence: "package manifest, lockfile"
+        check: "Count direct runtime dependencies and list heavy ones (database, browser, ML runtime); flag unexplained ones."
+
+  - id: "3"
+    slug: open-data-protect-people
+    title: "Open the data, protect the people"
+    intent: "Data is open where it can be, personal data is minimal and protected."
+    criteria:
+      - id: "3.1"
+        required: true
+        method: run
+        statement: "Users can export their data in an open, readable format (JSON, CSV, Markdown) through a documented path."
+        evidence: "export UI, CLI or API, docs"
+        check: "Locate the export; run it on sample data in a sandbox; confirm format and completeness."
+      - id: "3.2"
+        required: true
+        method: inspect
+        statement: "No real personal data is in the repository, tests, fixtures, examples, or logs; user content is not logged by default."
+        evidence: "tree, fixtures, logging code, .gitignore"
+        check: "Search for emails, names, and tokens in fixtures and history; inspect logging around user content."
+      - id: "3.3"
+        required: true
+        method: inspect
+        statement: "Collected personal fields are enumerated with purpose, retention, and deletion."
+        evidence: "privacy doc, schema, forms"
+        check: "List fields from schema and forms; match each to a documented purpose; flag undeclared fields."
+      - id: "3.4"
+        required: true
+        method: inspect
+        statement: "A privacy statement says what is collected, why, how long it is kept, who can see it, and how to delete it."
+        evidence: "PRIVACY.md, README, website"
+        check: "Read the statement against the schema and analytics configuration."
+      - id: "3.5"
+        required: false
+        method: inspect
+        statement: "Telemetry and analytics are off by default and disclosed when enabled."
+        evidence: "config defaults, env example, docs"
+        check: "Check defaults and documentation; flag any undisclosed call."
+
+  - id: "4"
+    slug: use-only-what-the-job-needs
+    title: "Use only what the job needs"
+    intent: "Resources are sized to the need; nothing burns for show."
+    criteria:
+      - id: "4.1"
+        required: true
+        method: judge
+        statement: "Default model, compute, and storage settings are the smallest that meet the documented need; larger defaults are justified."
+        evidence: "config, env example, compose, model ids"
+        check: "List defaults (model, RAM/CPU, disk) and compare them to the stated need; flag oversized defaults."
+      - id: "4.2"
+        required: true
+        method: inspect
+        statement: "Optional heavy services (AI providers, analytics, queues, extra containers) are off by default and enabled explicitly."
+        evidence: "compose, config, env example"
+        check: "List services and check whether they start by default."
+      - id: "4.3"
+        required: true
+        method: inspect
+        statement: "Nothing runs for nothing: scheduled jobs, sidecars, and hosted services have a documented purpose, and idle defaults are off."
+        evidence: "cron, workflows, compose, docs"
+        check: "Inventory recurring jobs and services; flag undocumented or idle ones."
+      - id: "4.4"
+        required: false
+        method: inspect
+        statement: "The expected resource footprint (model, RAM/CPU, storage) is documented and proportionate."
+        evidence: "README, docs"
+        check: "Find the stated footprint; flag if absent or implausible."
+
+  - id: "5"
+    slug: keep-it-simple-and-reusable
+    title: "Keep it simple and reusable"
+    intent: "The plain solution, easy to read, reuse, and adapt."
+    criteria:
+      - id: "5.1"
+        required: true
+        method: inspect
+        statement: "A newcomer can install and run from the README in a short documented sequence, with prerequisites listed."
+        evidence: "README, docs"
+        check: "Count the steps, verify the prerequisites, and flag gaps."
+      - id: "5.2"
+        required: true
+        method: judge
+        statement: "One clear stack and structure, with no parallel implementations or platform heavier than the task."
+        evidence: "tree, manifests, docs"
+        check: "Report languages, frameworks, LOC, and entry points; flag duplicates, dead paths, and unnecessary platforms."
+      - id: "5.3"
+        required: true
+        method: inspect
+        statement: "Core parts are documented and reusable (API, CLI, modules), not tied to a single deployment."
+        evidence: "docs/api.md, module layout, config"
+        check: "Check for a documented interface and hard-coded deployment assumptions."
+      - id: "5.4"
+        required: false
+        method: inspect
+        statement: "No dead code or abandoned alternatives in the main path."
+        evidence: "tree, grep, docs"
+        check: "Look for unused entry points, commented blocks, and stale docs."
+
+  - id: "6"
+    slug: ship-small-ship-often
+    title: "Ship small, ship often"
+    intent: "One real need, one working version, then iterate."
+    criteria:
+      - id: "6.1"
+        required: true
+        method: inspect
+        statement: "Git history shows small, focused changes; size distribution is measured and large outliers are flagged."
+        evidence: "git log --shortstat, pull requests"
+        check: "Report median changes per commit and the largest commits; flag unrelated mega-commits."
+      - id: "6.2"
+        required: true
+        method: inspect
+        statement: "Releases or tags are regular, with notes that say what changed."
+        evidence: "tags, releases, CHANGELOG"
+        check: "List release dates and notes; flag long gaps or releases without notes."
+      - id: "6.3"
+        required: true
+        method: judge
+        statement: "Each release is a working version tied to a stated need; using the project does not require an unreleased branch."
+        evidence: "releases, README, issues"
+        check: "Compare default-branch usage with the latest release; flag features only on an unreleased branch."
+      - id: "6.4"
+        required: false
+        method: inspect
+        statement: "A changelog is maintained with changes, reasons, and migration notes."
+        evidence: "CHANGELOG"
+        check: "Read the latest entries; check migration notes for breaking changes."
+
+  - id: "7"
+    slug: test-before-you-deploy
+    title: "Test before you deploy"
+    intent: "What is released is checked, whoever or whatever wrote it."
+    criteria:
+      - id: "7.1"
+        required: true
+        method: inspect
+        statement: "Automated tests cover core behavior and the test command is documented."
+        evidence: "tests, package scripts, CONTRIBUTING"
+        check: "Locate the test suite, list the core paths covered, and check the command works from the docs."
+      - id: "7.2"
+        required: true
+        method: inspect
+        statement: "CI runs tests, lint, and build on pull requests, and a failing check blocks merge."
+        evidence: ".github/workflows, branch protection or ruleset"
+        check: "Read the workflows and check branch protection or a documented gate."
+      - id: "7.3"
+        required: true
+        method: run
+        statement: "Tests pass at the audited commit; skipped or disabled tests are reported."
+        evidence: "CI result or sandbox run"
+        check: "Run the tests in a sandbox or read the latest CI result; list skipped tests."
+      - id: "7.4"
+        required: true
+        method: inspect
+        statement: "Release and deploy are gated by the checks; there is no documented unchecked path to production."
+        evidence: "workflows, CONTRIBUTING, docs"
+        check: "Trace the deploy workflow; flag any direct deploy without checks."
+      - id: "7.5"
+        required: false
+        method: inspect
+        statement: "Bug fixes come with a regression test."
+        evidence: "git log, tests"
+        check: "Sample recent fix commits and check whether tests were added."
+
+  - id: "8"
+    slug: secure-by-default
+    title: "Secure by default"
+    intent: "Assume it will be attacked; safe defaults and least access."
+    criteria:
+      - id: "8.1"
+        required: true
+        method: inspect
+        statement: "SECURITY.md describes a private disclosure route and response expectations."
+        evidence: "SECURITY.md"
+        check: "Read the file and verify that no public issue is required to report a flaw."
+      - id: "8.2"
+        required: true
+        method: run
+        statement: "No secrets in the tree or history; env examples contain placeholders; secret scanning is configured."
+        evidence: "tree, history, .gitignore, CI"
+        check: "Run gitleaks or trufflehog, or inspect; verify .env.example and the scanning workflow. Never print secret values."
+      - id: "8.3"
+        required: true
+        method: judge
+        statement: "Inputs are validated and access is least-privilege by default (auth, sessions, tokens, database and API scopes)."
+        evidence: "auth code, middleware, migrations, docs"
+        check: "Inspect input boundaries and permission scopes; flag broad defaults."
+      - id: "8.4"
+        required: true
+        method: run
+        statement: "Dependencies are monitored for vulnerabilities and no known critical or high issue is unaddressed at audit time."
+        evidence: "Dependabot or Renovate config, audit output, alerts"
+        check: "Run an audit or read alerts; report counts by severity."
+      - id: "8.5"
+        required: true
+        method: inspect
+        statement: "Secure defaults: HTTPS enforced for cookies and redirects, secrets generated not shipped, debug off, no default credentials."
+        evidence: "config, setup scripts, docs"
+        check: "Inspect defaults and setup output."
+      - id: "8.6"
+        required: false
+        method: inspect
+        statement: "CI workflow permissions and dependency review follow least privilege."
+        evidence: "workflows"
+        check: "Read permissions blocks and check dependency review on pull requests."
+
+  - id: "9"
+    slug: make-it-easy-to-take-over
+    title: "Make it easy to take over"
+    intent: "A stranger can install, run, and continue it."
+    criteria:
+      - id: "9.1"
+        required: true
+        method: inspect
+        statement: "Documentation covers what it is, install, run, configure, and deploy."
+        evidence: "README, docs"
+        check: "Check that each section exists and matches current commands and files."
+      - id: "9.2"
+        required: true
+        method: inspect
+        statement: "Architecture and key decisions are documented well enough for a maintainer to work without the author."
+        evidence: "docs, ARCHITECTURE, decision records"
+        check: "Read the docs; flag undocumented core flows."
+      - id: "9.3"
+        required: true
+        method: inspect
+        statement: "The upgrade path and API compatibility policy are documented and checked where relevant."
+        evidence: "docs, changelog, compatibility script"
+        check: "Find upgrade steps and a compatibility test or policy."
+      - id: "9.4"
+        required: true
+        method: judge
+        statement: "No lock-in: data and sources are exportable and providers are replaceable; an exit path is documented."
+        evidence: "export and import paths, adapters, docs"
+        check: "Trace the export path and provider seams."
+      - id: "9.5"
+        required: true
+        method: inspect
+        statement: "Ownership, maintenance expectations, and where to ask are stated."
+        evidence: "README, SECURITY, CONTRIBUTING"
+        check: "Look for a maintainer, contact, or support statement."
+      - id: "9.6"
+        required: false
+        method: inspect
+        statement: "Docs are current: documented commands run and generated docs match source."
+        evidence: "CI docs check, generated files"
+        check: "Compare docs with scripts; check generated docs freshness."
+
+  - id: "10"
+    slug: be-transparent
+    title: "Be transparent"
+    intent: "Say what it does, what it does not do, and what you commit to."
+    criteria:
+      - id: "10.1"
+        required: true
+        method: inspect
+        statement: "The README states plainly what the project does and does not do, including limits and non-goals."
+        evidence: "README, docs"
+        check: "Find scope and non-goals; flag missing limits."
+      - id: "10.2"
+        required: true
+        method: judge
+        statement: "Claims match the implementation; no unsupported promises about privacy, security, performance, or impact."
+        evidence: "README, website, code"
+        check: "Test each strong claim against code and configuration."
+      - id: "10.3"
+        required: true
+        method: inspect
+        statement: "Known issues and limitations are visible."
+        evidence: "README, issues, docs"
+        check: "Find a limitations section or open issues."
+      - id: "10.4"
+        required: true
+        method: inspect
+        statement: "Third parties, outbound calls, and telemetry are disclosed; nothing hidden."
+        evidence: "docs, code, privacy statement"
+        check: "List outbound endpoints and match them against disclosures."
+
+  - id: "11"
+    slug: share-what-you-learn
+    title: "Share what you learn"
+    intent: "Write down mistakes and trade-offs so the next builder starts ahead."
+    criteria:
+      - id: "11.1"
+        required: true
+        method: inspect
+        statement: "A lessons or learnings document records mistakes, trade-offs, and what worked."
+        evidence: "docs/lessons.md or equivalent"
+        check: "Read it; check that it covers real decisions and is kept current."
+      - id: "11.2"
+        required: true
+        method: inspect
+        statement: "Commits, pull requests, or decision records explain why, with more than a one-line description for non-trivial changes."
+        evidence: "git log, PR history, docs"
+        check: "Sample five non-trivial changes and judge whether the reason is present."
+      - id: "11.3"
+        required: true
+        method: inspect
+        statement: "Incidents and outages have a written postmortem when they occurred."
+        evidence: "docs, issues, changelog"
+        check: "Search for incident or postmortem write-ups and check coverage of known outages."
+      - id: "11.4"
+        required: false
+        method: inspect
+        statement: "Reusable material is shared (templates, examples, how-tos, contribution notes)."
+        evidence: "docs, examples"
+        check: "Inventory reusable artifacts."
+
+  - id: "12"
+    slug: plan-for-the-long-run
+    title: "Plan for the long run"
+    intent: "Pin, back up, test the restore, and plan for maintenance."
+    criteria:
+      - id: "12.1"
+        required: true
+        method: inspect
+        statement: "Versions are pinned: lockfile committed, base images and actions tagged, dependency update policy stated."
+        evidence: "lockfile, Dockerfile, workflows"
+        check: "Check for a lockfile and floating latest tags; read the update policy."
+      - id: "12.2"
+        required: true
+        method: inspect
+        statement: "Backups are documented: what, where, schedule, retention, and kept away from encryption keys."
+        evidence: "docs, scripts, compose"
+        check: "Read the backup docs and scripts; check key separation."
+      - id: "12.3"
+        required: true
+        method: run
+        statement: "The restore path is documented and tested by a script or CI."
+        evidence: "restore docs, restore test"
+        check: "Find the test; run it in a sandbox if safe; report pass or fail."
+      - id: "12.4"
+        required: true
+        method: inspect
+        statement: "Upgrade and migration paths are documented; migrations are additive or reversible and tested."
+        evidence: "migrations, docs, CI"
+        check: "Inspect the migration strategy and its tests."
+      - id: "12.5"
+        required: true
+        method: inspect
+        statement: "A maintenance plan exists: dependency updates, security patch path, ownership or succession, deprecation policy."
+        evidence: "README, docs, workflows"
+        check: "Find each element and flag gaps."
+      - id: "12.6"
+        required: false
+        method: inspect
+        statement: "Long-lived data is in open formats and export is tested for the long run."
+        evidence: "export, docs, tests"
+        check: "Check the export format and its tests."

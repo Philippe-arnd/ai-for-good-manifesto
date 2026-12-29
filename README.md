@@ -68,3 +68,7 @@ Acceptance criteria and a verification method for each commandment, so a reposit
 ---
 
 *Stay curious. Stay honest. Keep it open, keep it solid, keep it working.*
+
+---
+
+*Licence: [GNU AGPL-3.0](LICENSE).*
